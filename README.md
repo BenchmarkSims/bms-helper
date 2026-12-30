@@ -103,7 +103,7 @@ Close Falcon BMS before starting the new Helper.
 `Maintenance and Troubleshooting`
 - `Target a different Falcon BMS installation`
 - `Update/Repair launch script`: reinstalls the launcher, settings file, desktop shortcuts and icon, replaces an unusable Proton runner, updates the Helper's umu copy and the Steam Runtime, and re-applies the prefix settings.
-- `Installation checks`: re-applies the prefix settings (launcher WPF fixes, the 64-bit view of the Falcon BMS registry keys, OpenXR), installs missing launcher fonts (`corefonts`, `tahoma`, `gdiplus`), offers to install .NET Framework 4.8 when it is missing, refreshes the desktop shortcuts and icon, and checks that DXVK is active, that the Falcon BMS registry keys exist and that the install is not on an NTFS drive.
+- `Installation checks`: re-applies the prefix settings (launcher WPF fixes, the 64-bit view of the Falcon BMS registry keys, OpenXR), installs missing launcher fonts (`corefonts`, `tahoma`, `gdiplus`) and Microsoft's Direct3D shader compiler (`d3dcompiler_47.dll`, downloaded from Microsoft), offers to install .NET Framework 4.8 when it is missing, refreshes the desktop shortcuts and icon, and checks that DXVK is active, that the Falcon BMS registry keys exist and that the install is not on an NTFS drive.
 - `Reinstall Falcon BMS (keeps your settings and logbooks)`: see below.
 - `Edit launch settings`: opens `bms-launch.conf`.
 - `Open Wine prefix configuration` (winecfg) and `Open Winetricks`
@@ -149,6 +149,7 @@ your changes in `bms-launch.conf`.
 ## Troubleshooting
 
 - **Low frame rate (about half of Windows):** check that DXVK is active with `Installation checks`. Prefixes created with `PROTON_VERB=runinprefix` or plain Wine don't get Proton's DXVK.
+- **Direct3D 11 stops with a shader compile error:** Wine's shader compiler can't build all of the game's shaders. Run `Installation checks`, which puts Microsoft's `d3dcompiler_47.dll` in `Bin/x64`.
 - **Alternative Launcher slow or crashing with Mono errors:** .NET Framework 4.8 is missing; `Installation checks` installs it.
 - **"Culture ID 4096 is not a supported culture":** add `export LC_ALL=en_US.UTF-8` to `bms-launch.conf`.
 - **Bindings or axes lost:** `Controllers and Head Tracking` > `Restore controller bindings from a backup`.

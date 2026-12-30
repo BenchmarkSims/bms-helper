@@ -61,6 +61,43 @@ cdn_fetch() {
     return 1
 }
 
+# MARK: install_d3dcompiler()
+# Put Microsoft's d3dcompiler_47.dll next to the game's exe. BMS versions that
+# compile their Direct3D 11 shaders at start need it: Wine's own compiler
+# rejects some of them. Beside the exe it needs no DLL override and a new
+# Proton can't replace it. A DLL that is already there is kept.
+# The cab is a part of the Windows SDK 10.0.26100, straight from Microsoft.
+# winetricks' d3dcompiler_47 is a 2013 version that rejects some shaders too.
+# Usage: install_d3dcompiler <game path>
+# Returns 0 when installed or already there, 1 on failure.
+install_d3dcompiler() {
+    idc_dir="$1/Bin/x64"
+    idc_cab="61d57a7a82309cd161a854a6f4619e52.cab"
+    idc_cab_sha256="6ef3e512e5cab49a3f5f0dff57408fb81d29ea591a194f6e5978f87750af21c2"
+    idc_member="fil3585cb2ea5db13cc0838f8d06b5c9679"
+    idc_url="https://download.visualstudio.microsoft.com/download/pr/8d9439fc-b60d-44e9-88b6-bae33b111f88/Win11Sdk/Sept2026Servicing26100/WindowsSDK261009457/Installers/$idc_cab"
+
+    [ -s "$idc_dir/d3dcompiler_47.dll" ] && return 0
+    [ -d "$idc_dir" ] || return 1
+
+    idc_tmp="$(mktemp -d "$tmp_dir/d3dcompiler.XXXXXX")" || return 1
+    idc_result=1
+    if ! curl -sSfL --connect-timeout 15 --max-time 300 --retry 2 -o "$idc_tmp/$idc_cab" "$idc_url"; then
+        debug_print continue "Downloading d3dcompiler_47.dll from Microsoft failed."
+    elif [ "$(sha256sum "$idc_tmp/$idc_cab" | cut -d ' ' -f1)" != "$idc_cab_sha256" ]; then
+        debug_print continue "The downloaded d3dcompiler_47.dll package has a wrong checksum."
+    elif cabextract -q -d "$idc_tmp" -F "$idc_member" "$idc_tmp/$idc_cab" && [ -s "$idc_tmp/$idc_member" ] &&
+        cp "$idc_tmp/$idc_member" "$idc_dir/d3dcompiler_47.dll.part" &&
+        mv -f "$idc_dir/d3dcompiler_47.dll.part" "$idc_dir/d3dcompiler_47.dll"; then
+        idc_result=0
+    else
+        rm -f "$idc_dir/d3dcompiler_47.dll.part"
+        debug_print continue "Installing d3dcompiler_47.dll into $idc_dir failed."
+    fi
+    rm -r --interactive=never "${idc_tmp:?}"
+    return "$idc_result"
+}
+
 # MARK: cdn_head()
 # Print the HTTP status and size of a CDN file as "<code> <bytes>", asking
 # the other mirrors before reporting it missing (a mirror may lag behind)
