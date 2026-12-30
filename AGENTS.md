@@ -162,6 +162,19 @@ version, tracked_files, config_info         Proton's own files (STEAM_COMPAT_DAT
   internal installer key must never be printed or logged (installer
   arguments are logged with `/key=<hidden>`; the key prompt hides input).
 
+## Shader compiler (install_d3dcompiler)
+
+- BMS versions that compile their D3D11 shaders at start (instead of shipping
+  them compiled) quit under Wine's `d3dcompiler_47.dll`: measured 2026-12-30
+  with GE-Proton11-20, 22 of 302 shaders rejected and 8 not done after 9
+  minutes. Microsoft's SDK 10.0.26100 version compiles all 302 in 39 s; the
+  2013 one of winetricks `d3dcompiler_47` rejects 6.
+- It goes in the game's `Bin/x64`, not the prefix: no DLL override needed.
+- The URL is tied to one SDK servicing release. If it dies, take the new one
+  from the Visual Studio manifest (package `Win11SDK_10.0.26100`, same cab
+  name) and update the checksum. A failure must never stop an install:
+  D3D12 and Vulkan use DXC instead.
+
 ## Forum findings (Falcon BMS 4.38, reviewed 2026-10-18)
 
 Source: https://forum.falcon-bms.com/category/106/linux-no-official-support
@@ -211,7 +224,8 @@ Future renderers: the BMS team plans Direct3D 12 and Vulkan support after
   the D3D11 renderer.
 - Re-check the forum for renderer-specific environment variables
   (`PROTON_*`, `VKD3D_*`, `DXVK_*`) before adding any.
-- `d3dx11_43` native override, `d3dcompiler_47`, `vcrun2022`, extra dotnet
+- `d3dx11_43` native override, winetricks `d3dcompiler_47` (see
+  "Shader compiler" for the one that is needed), `vcrun2022`, extra dotnet
   versions: 4.36/4.37-era or copied lists; 4.38 runs on Proton's builtins in
   the maintainer's prefixes. Companion tools (Mission Commander, WDP) may
   need some of these; nobody has established a minimal set.

@@ -121,6 +121,13 @@ run_installation_checks() {
         fonts_line="Launcher fonts/runtime: FAILED to install ${missing_verbs[*]}"
         checks_result=1
     fi
+
+    if install_d3dcompiler "$game_path"; then
+        d3dcompiler_line="Direct3D 11 shader compiler (d3dcompiler_47.dll): installed"
+    else
+        d3dcompiler_line="Direct3D 11 shader compiler (d3dcompiler_47.dll): FAILED to install (Direct3D 11 may not start in newer Falcon BMS versions; Direct3D 12 and Vulkan don't need it)"
+        checks_result=1
+    fi
     progress_bar stop
 
     if check_dotnet48; then
@@ -181,7 +188,7 @@ run_installation_checks() {
         vr_line="OpenXR runtime: WiVRn not found (VR is optional)"
     fi
 
-    summary="Installation checks finished for:\n$bms_root\n\n- $settings_line\n- $registry_line\n- $dxvk_line\n- $fonts_line\n- $dotnet_line\n- $desktop_line\n- $vr_line${fs_line:+\n- $fs_line}"
+    summary="Installation checks finished for:\n$bms_root\n\n- $settings_line\n- $registry_line\n- $dxvk_line\n- $d3dcompiler_line\n- $fonts_line\n- $dotnet_line\n- $desktop_line\n- $vr_line${fs_line:+\n- $fs_line}"
     if [ "$checks_result" -eq 0 ]; then
         message info "$summary"
     else

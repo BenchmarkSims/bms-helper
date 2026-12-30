@@ -272,6 +272,11 @@ install_game() {
             debug_print continue "Installing dotnet48 failed; 'Installation checks' can retry it."
     fi
 
+    progress_update "Installing Microsoft's Direct3D shader compiler..."
+    echo "=== Stage: d3dcompiler_47 ===" >> "$install_log"
+    install_d3dcompiler "$game_path" >> "$install_log" 2>&1 ||
+        debug_print continue "Installing d3dcompiler_47.dll failed; 'Installation checks' can retry it."
+
     if [ "${use_16k_tiles:-0}" = "1" ]; then
         progress_bar stop
         download_16k_tiles || debug_print continue "The 16K tiles download did not finish; it can be finished from the main menu."
